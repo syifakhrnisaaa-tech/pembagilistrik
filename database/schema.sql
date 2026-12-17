@@ -1,0 +1,35 @@
+-- Skema database "Adil Listrik Kos" (MariaDB/MySQL, Laragon)
+CREATE DATABASE IF NOT EXISTS adil_listrik_kos
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+
+USE adil_listrik_kos;
+
+CREATE TABLE IF NOT EXISTS perhitungan (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  total BIGINT UNSIGNED NOT NULL,
+  biaya_tetap BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  hari TINYINT UNSIGNED NOT NULL,
+  total_kwh DECIMAL(14,4) NOT NULL DEFAULT 0,
+  kwh_bersama DECIMAL(14,4) NOT NULL DEFAULT 0,
+  tarif DECIMAL(14,4) NOT NULL DEFAULT 0,
+  rata_rata BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  input_json JSON NOT NULL,
+  dibuat_pada DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_dibuat_pada (dibuat_pada)
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS hasil_kamar (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  perhitungan_id INT UNSIGNED NOT NULL,
+  nama_kamar VARCHAR(60) NOT NULL,
+  kwh_sendiri DECIMAL(14,4) NOT NULL DEFAULT 0,
+  kwh_bersama DECIMAL(14,4) NOT NULL DEFAULT 0,
+  kwh_total DECIMAL(14,4) NOT NULL DEFAULT 0,
+  bayar BIGINT UNSIGNED NOT NULL,
+  persen DECIMAL(6,3) NOT NULL DEFAULT 0,
+  selisih_rata BIGINT NOT NULL DEFAULT 0,
+  CONSTRAINT fk_hasil_perhitungan
+    FOREIGN KEY (perhitungan_id) REFERENCES perhitungan(id)
+    ON DELETE CASCADE
+) ENGINE=InnoDB;

@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Laporan UTS — Adil Listrik Kos</title>
+<style>
+  :root { --green: #1f7a5c; --light: #eef7f3; --border: #cfd8d4; --text: #1c2421; }
+  * { box-sizing: border-box; }
+  @page { size: A4; margin: 17mm 15mm 16mm; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: var(--text); font-size: 10.5pt; line-height: 1.5; margin: 0; }
+  header.doc { border-bottom: 3px solid var(--green); padding-bottom: 10px; margin-bottom: 18px; }
+  header.doc .eyebrow { color: var(--green); font-weight: 700; letter-spacing: .08em; font-size: 8.5pt; text-transform: uppercase; margin: 0 0 4px; }
+  header.doc h1 { margin: 0 0 4px; font-size: 19pt; line-height: 1.2; }
+  header.doc p { margin: 0; color: #4a5652; font-size: 9.5pt; }
+  h2 { font-size: 12.5pt; color: var(--green); margin: 20px 0 8px; padding-bottom: 4px; border-bottom: 1px solid var(--border); }
+  h3 { font-size: 10.5pt; margin: 12px 0 4px; }
+  p { margin: 0 0 8px; }
+  ul, ol { margin: 0 0 8px; padding-left: 20px; }
+  li { margin-bottom: 3px; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 12px; font-size: 9.3pt; }
+  th, td { border: 1px solid var(--border); padding: 6px 8px; vertical-align: top; text-align: left; }
+  th { background: var(--light); color: #17402f; font-weight: 600; }
+  td.num, th.num { text-align: right; white-space: nowrap; }
+  .ident { width: 100%; border-collapse: collapse; margin-bottom: 6px; }
+  .ident td { border: none; padding: 2px 0; font-size: 10.2pt; }
+  .ident td:first-child { width: 195px; color: #4a5652; }
+  .fill { background: #fff3bf; padding: 0 4px; border-radius: 3px; font-weight: 600; }
+  .badge { display: inline-block; padding: 1px 8px; border-radius: 999px; font-weight: 700; font-size: 8.8pt; }
+  .lulus { background: #d8f3e6; color: #0f5132; border: 1px solid #9ed9bf; }
+  .note { background: var(--light); border-left: 4px solid var(--green); padding: 8px 12px; margin: 8px 0 12px; font-size: 9.6pt; }
+  code { background: #f1f4f3; padding: 1px 4px; border-radius: 3px; font-family: Consolas, "Courier New", monospace; font-size: 9pt; }
+  .avoid { break-inside: avoid; }
+  figure { margin: 10px 0 16px; break-inside: avoid; }
+  figure img { width: 100%; max-height: 228mm; object-fit: contain; object-position: top; border: 1px solid var(--border); border-radius: 4px; display: block; }
+  figcaption { font-size: 8.8pt; color: #4a5652; margin-top: 4px; }
+  figure.newpage { break-before: page; }
+  .small { font-size: 9pt; color: #4a5652; }
+  .no-break { break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<header class="doc">
+  <p class="eyebrow">Laporan UTS — Interaksi dan Proses Pengembangan Lunak</p>
+  <h1>Analisis Nilai Batas (Boundary Value Analysis) pada Aplikasi “Adil Listrik Kos”</h1>
+  <p>Pengujian fitur kalkulator pembagian tagihan listrik kos — aturan batas jumlah hari (1–31).</p>
+</header>
+
+<h2>1. Identitas dan Aplikasi</h2>
+<table class="ident">
+  <tr><td>Nama</td><td><strong>Syifa Khairunnisa</strong></td></tr>
+  <tr><td>NIM</td><td><span class="fill">[isi NIM]</span></td></tr>
+  <tr><td>Kelas</td><td><span class="fill">[isi kelas]</span></td></tr>
+  <tr><td>Nama aplikasi</td><td><strong>Adil Listrik Kos</strong> — aplikasi web PHP untuk membagi tagihan listrik kos secara adil berdasarkan pemakaian alat listrik tiap kamar (dengan database MariaDB/MySQL, tanpa login).</td></tr>
+  <tr><td>Tautan repositori GitHub</td><td><span class="fill">[isi URL repositori GitHub]</span></td></tr>
+</table>
+
+<h3>Tiga fitur utama yang berfungsi</h3>
+<ol>
+  <li><strong>Kalkulator pembagian tagihan adil.</strong> Pengguna mengisi total tagihan, biaya tetap, jumlah hari, pemakaian bersama, dan alat tiap kamar (nama, watt, jumlah, jam/hari). Sistem menghitung kWh tiap kamar, membagi area bersama dan biaya tetap secara merata, lalu membagi sisa tagihan sebanding pemakaian dengan pembulatan <em>largest remainder</em> sehingga jumlah seluruh kamar tepat sama dengan total tagihan (contoh data: 4 kamar, Rp 520.000).</li>
+  <li><strong>Validasi masukan berbatas.</strong> Server memeriksa rentang dan format setiap isian dan menampilkan daftar kesalahan: total tagihan &gt; 0 dan ≤ Rp 1.000.000.000; biaya tetap ≤ total; jumlah hari bilangan bulat 1–31; watt 0–10.000; jumlah alat 1–100; jam/hari 0–24; maksimal 30 kamar dan 50 alat per daftar; nama maksimal 60 karakter.</li>
+  <li><strong>Riwayat perhitungan tersimpan dan salin ringkasan.</strong> Setiap perhitungan yang valid otomatis disimpan ke database <code>adil_listrik_kos</code> (tabel <code>perhitungan</code> dan <code>hasil_kamar</code>), ditampilkan dalam daftar 10 riwayat terakhir yang dapat dibuka ulang melalui tombol <em>Lihat</em>, serta tombol <em>Salin untuk grup WhatsApp</em> untuk menyalin ringkasan hasil.</li>
+</ol>
+<p class="small">Lingkungan eksekusi: Windows, PHP 8.3.33, MariaDB 10.11.19 (port 3306), server bawaan PHP di <code>http://localhost:8000</code>, peramban Google Chrome.</p>
+
+<h2>2. Fitur dan Aturan Batas</h2>
+<p><strong>Fitur yang diuji:</strong> kolom <strong>“Jumlah hari”</strong> pada formulir kalkulator pembagian tagihan listrik (<code>index.php</code>), yang divalidasi oleh <code>Calculator::validate()</code> di <code>src/Calculator.php</code>.</p>
+<p><strong>Aturan yang berlaku:</strong></p>
+<div class="note"><code>Jumlah hari harus bilangan bulat 1–31.</code> — total tagihan bulanan dihitung untuk 1 sampai 31 hari. Nilai di luar rentang, bukan bilangan bulat, atau kosong (dianggap 30) ditolak dengan pesan kesalahan dan perhitungan tidak dijalankan maupun disimpan.</div>
+<p><strong>Batas yang dipilih:</strong> <strong>batas atas = 31</strong>. Nilai uji menurut Boundary Value Analysis:</p>
+<ul>
+  <li><strong>Tepat di bawah batas: 30</strong></li>
+  <li><strong>Tepat pada batas: 31</strong></li>
+  <li><strong>Tepat di atas batas: 32</strong></li>
+</ul>
+<p><strong>Isian lain dijaga tetap valid dan sama untuk ketiga kasus:</strong></p>
+<table>
+  <tr><th>Bagian</th><th>Isian</th></tr>
+  <tr><td>Data tagihan</td><td>Total tagihan = <strong>300.000</strong>; Biaya tetap = <strong>0</strong>; Jumlah hari = <strong>nilai uji (30 / 31 / 32)</strong></td></tr>
+  <tr><td>Pemakaian bersama</td><td>Lampu lorong — 10 watt, jumlah 4, 12 jam/hari</td></tr>
+  <tr><td>Kamar 1</td><td>“Kamar 1 – Rani” — Laptop: 65 watt, jumlah 1, 8 jam/hari</td></tr>
+  <tr><td>Kamar 2</td><td>“Kamar 2 – Budi” — AC: 400 watt, jumlah 1, 8 jam/hari</td></tr>
+</table>
+
+<h3>Hasil yang diharapkan (ditetapkan sebelum pengujian)</h3>
+<table>
+  <tr><th>Nilai hari</th><th>Hasil yang diharapkan</th></tr>
+  <tr><td><strong>30</strong> (di bawah batas)</td><td>Diterima; hasil ditampilkan dan disimpan. Total pemakaian = (0,52 + 3,20 + 0,48) × 30 = <strong>126,0 kWh</strong>; Kamar 1 membayar <strong>Rp 54.286</strong>, Kamar 2 membayar <strong>Rp 245.714</strong> (jumlah = Rp 300.000).</td></tr>
+  <tr><td><strong>31</strong> (tepat batas)</td><td>Diterima; hasil ditampilkan dan disimpan. Total pemakaian = 4,2 × 31 = <strong>130,2 kWh</strong>; Kamar 1 membayar <strong>Rp 54.286</strong>, Kamar 2 membayar <strong>Rp 245.714</strong> (jumlah = Rp 300.000).</td></tr>
+  <tr><td><strong>32</strong> (di atas batas)</td><td>Ditolak; muncul pesan <strong>“Jumlah hari harus bilangan bulat 1–31.”</strong>; tidak ada hasil perhitungan dan tidak ada data tersimpan.</td></tr>
+</table>
+
+<h2>3. Tabel Kasus Uji</h2>
+<table>
+  <thead>
+    <tr>
+      <th style="width:8%">No</th>
+      <th style="width:15%">Masukan (Jumlah hari)</th>
+      <th style="width:22%">Masukan lain</th>
+      <th style="width:24%">Hasil yang diharapkan</th>
+      <th style="width:24%">Hasil aktual</th>
+      <th style="width:7%">Status</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td><strong>30</strong><br><span class="small">tepat di bawah batas</span></td>
+      <td>Total 300.000; biaya tetap 0; alat bersama &amp; 2 kamar seperti Bagian 2 (sama untuk semua baris)</td>
+      <td>Diterima; total 126,0 kWh; Kamar 1 Rp 54.286; Kamar 2 Rp 245.714; tersimpan di riwayat.</td>
+      <td>Diterima; header <em>“Hasil tersimpan #2”</em>; total <strong>126,0 kWh</strong>; Kamar 1 <strong>Rp 54.286</strong>; Kamar 2 <strong>Rp 245.714</strong>; tersimpan di database (riwayat #2).</td>
+      <td><span class="badge lulus">LULUS</span></td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td><strong>31</strong><br><span class="small">tepat pada batas</span></td>
+      <td>Total 300.000; biaya tetap 0; alat bersama &amp; 2 kamar seperti Bagian 2</td>
+      <td>Diterima; total 130,2 kWh; Kamar 1 Rp 54.286; Kamar 2 Rp 245.714; tersimpan di riwayat.</td>
+      <td>Diterima; header <em>“Hasil tersimpan #3”</em>; total <strong>130,2 kWh</strong>; Kamar 1 <strong>Rp 54.286</strong>; Kamar 2 <strong>Rp 245.714</strong>; tersimpan di database (riwayat #3).</td>
+      <td><span class="badge lulus">LULUS</span></td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td><strong>32</strong><br><span class="small">tepat di atas batas</span></td>
+      <td>Total 300.000; biaya tetap 0; alat bersama &amp; 2 kamar seperti Bagian 2</td>
+      <td>Ditolak; pesan “Jumlah hari harus bilangan bulat 1–31.”; tidak ada hasil; tidak tersimpan.</td>
+      <td>Ditolak; muncul pesan <strong>“Jumlah hari harus bilangan bulat 1–31.”</strong>; tidak ada bagian hasil; tidak ada baris baru di database (hanya riwayat #2 dan #3 yang bertambah).</td>
+      <td><span class="badge lulus">LULUS</span></td>
+    </tr>
+  </tbody>
+</table>
+<p class="small">Ringkasan: 3 kasus uji dijalankan, <strong>3 lulus, 0 gagal</strong>.</p>
+
+<h2>4. Bukti dan Kesimpulan</h2>
+<p>Setiap nilai dimasukkan melalui formulir antarmuka aplikasi di peramban Chrome pada <code>http://localhost:8000</code> dengan isian lain yang sama persis seperti pada Bagian 2. Tangkapan layar berikut adalah hasil yang tampil di layar setelah tombol <strong>Hitung pembagian</strong> ditekan.</p>
+
+<figure class="avoid">
+  <img src="uts-hari-30.png" alt="Bukti uji hari 30">
+  <figcaption><strong>Bukti Kasus 1 (Jumlah hari = 30, tepat di bawah batas).</strong> Hasil diterima dan tersimpan sebagai riwayat #2: total pemakaian 126,0 kWh, Kamar 1 – Rani Rp 54.286, Kamar 2 – Budi Rp 245.714, dan total tepat Rp 300.000. Sesuai dengan hasil yang diharapkan → <strong>Lulus</strong>.</figcaption>
+</figure>
+
+<figure class="newpage avoid">
+  <img src="uts-hari-31.png" alt="Bukti uji hari 31">
+  <figcaption><strong>Bukti Kasus 2 (Jumlah hari = 31, tepat pada batas).</strong> Nilai batas atas tetap diterima dan tersimpan sebagai riwayat #3: total pemakaian 130,2 kWh, Kamar 1 – Rani Rp 54.286, Kamar 2 – Budi Rp 245.714. Sesuai dengan hasil yang diharapkan → <strong>Lulus</strong>.</figcaption>
+</figure>
+
+<figure class="newpage avoid">
+  <img src="uts-hari-32.png" alt="Bukti uji hari 32">
+  <figcaption><strong>Bukti Kasus 3 (Jumlah hari = 32, tepat di atas batas).</strong> Nilai ditolak: muncul kotak kesalahan “Periksa kembali isian berikut: Jumlah hari harus bilangan bulat 1–31.”, isian tetap dipertahankan, tidak ada bagian hasil, dan daftar riwayat di bawah tidak bertambah (tetap #1, #2, #3). Sesuai dengan hasil yang diharapkan → <strong>Lulus</strong>.</figcaption>
+</figure>
+
+<div class="no-break">
+<h3>Kesimpulan</h3>
+<p>Berdasarkan ketiga kasus uji, aturan batas <strong>“Jumlah hari harus bilangan bulat 1–31”</strong> sudah diterapkan dengan benar oleh aplikasi:</p>
+<ul>
+  <li>Nilai <strong>30</strong> dan <strong>31</strong> — termasuk nilai tepat pada batas atas — diterima, dihitung, dan disimpan ke database, dengan total kWh yang berubah proporsional terhadap jumlah hari (126,0 kWh untuk 30 hari; 130,2 kWh untuk 31 hari) dan jumlah pembayaran seluruh kamar tetap sama dengan total tagihan (Rp 300.000).</li>
+  <li>Nilai <strong>32</strong> — tepat satu di atas batas — ditolak dengan pesan yang jelas, tidak menghasilkan perhitungan, dan tidak menyimpan data ke database. Hal ini membuktikan validasi sisi server bekerja pada batas atas.</li>
+  <li>Hasil aktual ketiga kasus sama dengan hasil yang diharapkan, sehingga seluruh kasus uji <strong>dinyatakan lulus (3/3)</strong> dan fitur validasi batas jumlah hari dinilai sesuai aturan.</li>
+</ul>
+<p class="small">Pengembangan aplikasi ini dibantu oleh LLM (agen pemrograman Codebuff/Buffy); seluruh keluaran di atas diperoleh dari eksekusi langsung aplikasi dan diverifikasi terhadap hasil yang diharapkan. Salinan sesi chat yang telah disamarkan dilampirkan pada <code>docs/sesi-chat.md</code>.</p>
+</div>
+
+<h2>Lampiran: Sesi Chat LLM</h2>
+<p>Salinan sesi chat penggunaan LLM selama pengembangan aplikasi dan penyusunan laporan UTS tersedia pada berkas <code>docs/sesi-chat.md</code> di repositori, atau melalui tautan langsung berikut: <span class="fill">[URL GitHub]/blob/main/docs/sesi-chat.md</span>.</p>
+<p class="small">Ringkasan isi lampiran: percakapan tentang (1) pengecekan awal proyek tanpa database, (2) penambahan database MariaDB/MySQL Laragon dan penyimpanan riwayat perhitungan, (3) pembuatan launcher <code>jalankan.bat</code> agar aplikasi bisa dijalankan di Windows/PowerShell, dan (4) pemilihan aturan batas jumlah hari, perancangan kasus uji BVA, eksekusi uji di antarmuka, serta penyusunan laporan ini. Kata sandi dan token akses telah disamarkan; sesi ini tidak memuat token rahasia.</p>
+
+</body>
+</html>
