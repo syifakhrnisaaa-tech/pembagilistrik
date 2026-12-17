@@ -1,6 +1,6 @@
 # Adil Listrik Kos
 
-**Dibuat oleh:** [isi nama dan NIM] · Tugas IPPL Semester 5
+**Dibuat oleh:** Asy Syifa Khairunnisa · Tugas IPPL Semester 5
 
 Aplikasi web PHP untuk membagi tagihan listrik kos **secara adil** berdasarkan alat listrik yang dipakai tiap kamar.
 Fitur utama bisa langsung dicoba **tanpa login** — halaman sudah terisi data contoh.
